@@ -55,3 +55,58 @@ it("matches snapshot", function () {
 
   expect(asFragment()).toMatchSnapshot();
 });
+
+it("moves to the previous image when the left arrow is clicked", function () {
+  const { container } = render(
+    <Carousel
+      photos={TEST_IMAGES}
+      title="images for testing"
+    />
+  );
+
+  // Move to the second image
+  const rightArrow = container.querySelector(".bi-arrow-right-circle");
+  fireEvent.click(rightArrow);
+
+  expect(
+    container.querySelector('img[alt="testing image 2"]')
+  ).toBeInTheDocument();
+
+  // Click the left arrow
+  const leftArrow = container.querySelector(".bi-arrow-left-circle");
+  fireEvent.click(leftArrow);
+
+  // Should return to the first image
+  expect(
+    container.querySelector('img[alt="testing image 1"]')
+  ).toBeInTheDocument();
+
+  expect(
+    container.querySelector('img[alt="testing image 2"]')
+  ).not.toBeInTheDocument();
+});
+
+it("hides the left arrow on the first image and the right arrow on the last image", function () {
+  const { container } = render(
+    <Carousel
+      photos={TEST_IMAGES}
+      title="images for testing"
+    />
+  );
+
+  // Left arrow should not be shown on the first image
+  expect(
+    container.querySelector(".bi-arrow-left-circle")
+  ).not.toBeInTheDocument();
+
+  // Move to the last image
+  const rightArrow = container.querySelector(".bi-arrow-right-circle");
+
+  fireEvent.click(rightArrow);
+  fireEvent.click(rightArrow);
+
+  // Right arrow should not be shown on the last image
+  expect(
+    container.querySelector(".bi-arrow-right-circle")
+  ).not.toBeInTheDocument();
+});
